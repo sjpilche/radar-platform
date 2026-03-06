@@ -83,7 +83,7 @@ def run() -> int:
                     # Insert trigger
                     conn.execute(
                         """INSERT INTO triggers (account_id, trigger_type, trigger_date, payload_json, source)
-                           VALUES (?, ?, ?, ?, 'job_csv')""",
+                           VALUES (?, ?, ?, ?, ?)""",
                         (account_id, trigger_type, date.today().isoformat(),
                          f'{{"title": "{title}"}}', "job_csv"),
                     )

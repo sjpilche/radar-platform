@@ -1,0 +1,17 @@
+version: "3.9"
+
+services:
+  radar:
+    build: .
+    container_name: warehouse-radar
+    ports:
+      - "8501:8501"
+    volumes:
+      # Persist the SQLite database between restarts
+      - radar-data:/app/data
+    env_file:
+      - .env
+    restart: unless-stopped
+
+volumes:
+  radar-data:

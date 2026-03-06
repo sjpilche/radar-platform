@@ -1,0 +1,12 @@
+**/data/*.db
+**/data/**
+!**/data/.gitkeep
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env
+.DS_Store
+node_modules/
+.streamlit/secrets.toml

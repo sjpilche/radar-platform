@@ -7,6 +7,7 @@ Detects finance/accounting hires and creates triggers.
 """
 
 import csv
+import json
 import logging
 from datetime import date
 from pathlib import Path
@@ -80,12 +81,19 @@ def run() -> int:
                     )
                     account_id = cur.fetchone()[0]
 
-                    # Insert trigger
+                    # Insert trigger (dedup by account + type + date)
+                    existing = conn.execute(
+                        "SELECT 1 FROM triggers WHERE account_id = ? AND trigger_type = ? AND trigger_date = ? LIMIT 1",
+                        (account_id, trigger_type, date.today().isoformat()),
+                    ).fetchone()
+                    if existing:
+                        continue
+
                     conn.execute(
                         """INSERT INTO triggers (account_id, trigger_type, trigger_date, payload_json, source)
                            VALUES (?, ?, ?, ?, ?)""",
                         (account_id, trigger_type, date.today().isoformat(),
-                         f'{{"title": "{title}"}}', "job_csv"),
+                         json.dumps({"title": title}), "job_csv"),
                     )
                     total += 1
 

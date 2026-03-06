@@ -91,6 +91,7 @@ CREATE TABLE IF NOT EXISTS leads (
     signal_count    INTEGER NOT NULL DEFAULT 0,
     last_signal_date DATE,
     intent_summary  TEXT,
+    icp_multiplier  REAL    DEFAULT 1.0,
     confidence_tier TEXT    CHECK(confidence_tier IN ('confirmed','strong','emerging','speculative')),
     status          TEXT    NOT NULL DEFAULT 'new'
                     CHECK(status IN ('new','contacted','qualified','disqualified','signed','not_a_fit')),
@@ -132,3 +133,28 @@ CREATE TABLE IF NOT EXISTS opt_out (
 );
 
 CREATE INDEX IF NOT EXISTS idx_opt_out_email ON opt_out(email);
+
+-- ===========================================================================
+-- Pilot log (manual outbound pilot tracking)
+-- ===========================================================================
+
+CREATE TABLE IF NOT EXISTS pilot_log (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    lead_id         INTEGER NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+    contact_id      INTEGER REFERENCES contacts(id) ON DELETE SET NULL,
+    date_sent       DATE,
+    channel         TEXT    DEFAULT 'email'
+                    CHECK(channel IN ('email','phone','linkedin','in_person')),
+    persona_contacted TEXT,
+    delivered       INTEGER DEFAULT 0 CHECK(delivered IN (0,1)),
+    replied         INTEGER DEFAULT 0 CHECK(replied IN (0,1)),
+    reply_type      TEXT    CHECK(reply_type IN (
+                        'positive','neutral','negative','wrong_person','bounced','no_response'
+                    )),
+    meeting_booked  INTEGER DEFAULT 0 CHECK(meeting_booked IN (0,1)),
+    notes           TEXT,
+    created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_pilot_log_lead ON pilot_log(lead_id);

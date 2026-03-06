@@ -85,15 +85,33 @@ def finish_pipeline_run(
 # ---------------------------------------------------------------------------
 
 def normalize_name(name: str) -> str:
-    """Normalize an entity name: strip suffixes, collapse whitespace, title case."""
+    """Normalize an entity name: strip CIK tags, suffixes, collapse whitespace, title case."""
     import re
+
+    n = name.strip()
+
+    # Strip SEC CIK suffixes like "(CIK 0001234567)" or "(TICKER) (CIK ...)"
+    n = re.sub(r"\s*\(CIK\s+\d+\)", "", n, flags=re.IGNORECASE).strip()
+
+    # Strip trailing ticker/exchange info in parens like "(NGTF)", "(Aray)", "(Mobx, Mobxw)"
+    # but only if there's meaningful text before it
+    if len(n) > 10:
+        n = re.sub(r"\s*\([A-Za-z,\s]{1,20}\)\s*$", "", n).strip()
+
+    # Strip state designators like /WY/ /DE/ /NV/
+    n = re.sub(r"\s*/[A-Z]{2}/\s*", " ", n).strip()
+
+    # Strip common suffixes
     _SUFFIX_RE = re.compile(
-        r",?\s+\b(inc\.?|llc\.?|ltd\.?|l\.?p\.?)\s*$",
+        r",?\s+\b(inc\.?|llc\.?|ltd\.?|l\.?p\.?|corp\.?|co\.?)\s*$",
         re.IGNORECASE,
     )
-    n = name.strip()
     n = n.rstrip(".,;:!?").strip()
     n = _SUFFIX_RE.sub("", n).strip()
+    # Second pass for chained suffixes like "Corp Inc"
+    n = _SUFFIX_RE.sub("", n).strip()
+    n = n.rstrip(".,;:!?").strip()
+
     n = " ".join(n.split())
     if n.isupper() or n.islower():
         n = n.title()

@@ -23,9 +23,37 @@ logger = logging.getLogger(__name__)
 
 # Map trigger_type -> signal_type
 TRIGGER_TO_SIGNAL = {
-    "cfo_hire":          "CFO_HIRE",
-    "controller_hire":   "CONTROLLER_HIRE",
-    "finance_exec_hire": "FINANCE_EXEC_HIRE",
+    "cfo_hire":              "CFO_HIRE",
+    "controller_hire":       "CONTROLLER_HIRE",
+    "finance_exec_hire":     "FINANCE_EXEC_HIRE",
+    "ipo_filing":            "IPO_FILING",
+    "restatement":           "RESTATEMENT",
+    "audit_change":          "AUDIT_CHANGE",
+    "funding_round":         "FUNDING_ROUND",
+    "growth_funding":        "GROWTH_FUNDING",
+    "pe_acquisition":        "PE_ACQUISITION",
+    "erp_migration":         "ERP_MIGRATION",
+    "expansion_announced":   "EXPANSION_ANNOUNCED",
+    "headcount_growth":      "HEADCOUNT_GROWTH",
+    "construction_company":  "CONSTRUCTION_COMPANY",
+    "data_quality_pain":     "DATA_QUALITY_PAIN",
+    "compliance_pressure":   "COMPLIANCE_PRESSURE",
+    "ma_activity":           "M_AND_A_ACTIVITY",
+    "cfo_departure":         "CFO_DEPARTURE",
+    "accounting_firm_change":"ACCOUNTING_FIRM_CHANGE",
+    # Competitive intelligence
+    "competitor_frustration": "COMPETITOR_FRUSTRATION",
+    # Website visitor intent
+    "website_visitor":       "WEBSITE_VISITOR",
+    "high_intent_visitor":   "HIGH_INTENT_VISITOR",
+    # Filing monitor
+    "late_filing":           "LATE_FILING",
+    "material_weakness":     "MATERIAL_WEAKNESS",
+    "compliance_issue":      "COMPLIANCE_ISSUE",
+    # Tech stack
+    "legacy_tech":           "LEGACY_TECH",
+    "tech_transition":       "TECH_TRANSITION",
+    "fragmented_stack":      "FRAGMENTED_STACK",
 }
 
 

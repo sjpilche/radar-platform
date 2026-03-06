@@ -56,15 +56,20 @@ def run() -> int:
                     # Upsert contact
                     contact_name = row.get("contact_name", "").strip()
                     if contact_name:
+                        email = row.get("email", "").strip() or None
+                        confidence = "high" if email else "medium"
                         conn.execute(
-                            """INSERT OR IGNORE INTO contacts
-                               (account_id, full_name, title, linkedin_url, source)
-                               VALUES (?, ?, ?, ?, 'linkedin_csv')""",
+                            """INSERT INTO contacts
+                               (account_id, full_name, title, email, linkedin_url, source, confidence)
+                               VALUES (?, ?, ?, ?, ?, 'linkedin_csv', ?)
+                               ON CONFLICT DO NOTHING""",
                             (
                                 account_id,
                                 contact_name,
                                 row.get("title", "").strip() or None,
+                                email,
                                 row.get("linkedin_url", "").strip() or None,
+                                confidence,
                             ),
                         )
 

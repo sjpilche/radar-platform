@@ -82,15 +82,52 @@ def main() -> None:
         logger.info("=== Finance Lead Radar pipeline ===")
 
         stages = [
-            ("linkedin_collector",  "collectors.linkedin_stub",      "run"),
-            ("job_posts_collector", "collectors.job_posts_stub",     "run"),
-            ("trigger_signals",     "signals.trigger_signals",       "run"),
-            ("lead_scoring",        "scoring.lead_scoring",          "run"),
+            # --- Collectors (data ingestion) ---
+            # job_classifier runs BEFORE job_posts_stub because both read the
+            # same CSV files and job_posts_stub renames them to .done afterward.
+            ("job_classifier",      "collectors.job_classifier",       "run"),
+            ("linkedin_collector",  "collectors.linkedin_stub",        "run"),
+            ("job_posts_collector", "collectors.job_posts_stub",       "run"),
+            ("sec_edgar_collector", "collectors.sec_edgar",            "run"),
+            ("news_pr_collector",   "collectors.news_pr",              "run"),
+            ("funding_collector",   "collectors.funding",              "run"),
+            ("competitive_intel",   "collectors.competitive_intel",    "run"),
+            ("visitor_intent",      "collectors.visitor_intent",       "run"),
+            ("filing_monitor",      "collectors.filing_monitor",       "run"),
+            ("tech_stack",          "collectors.tech_stack",            "run"),
+            # --- Signals & Scoring (must run before enrichment so we know which leads to prioritize) ---
+            ("trigger_signals",     "signals.trigger_signals",         "run"),
+            ("lead_scoring",        "scoring.lead_scoring",            "run"),
+            ("icp_scoring",         "scoring.icp_scoring",             "run"),
+            ("data_cleanup_scoring","scoring.data_cleanup_scoring",    "run"),
+            ("lead_qualification", "scoring.lead_qualification",     "run"),
+            # --- Enrichment (runs AFTER scoring to target highest-value leads) ---
+            ("linkedin_enrichment", "collectors.linkedin_enrichment",  "run"),
+            ("apollo_enrichment",   "collectors.apollo_enrichment",    "run"),
+            ("email_finder",        "collectors.email_finder",         "run"),
+            # --- Output ---
+            ("weekly_digest",       "digest.weekly_digest",            "run"),
+            ("outreach_engine",     "outreach.sequence_engine",        "run"),
         ]
 
+        all_collectors = {
+            "linkedin_collector", "job_posts_collector", "sec_edgar_collector",
+            "news_pr_collector", "funding_collector", "job_classifier",
+            "competitive_intel", "visitor_intent", "filing_monitor", "tech_stack",
+        }
+
         upstream = {
-            "trigger_signals": {"linkedin_collector", "job_posts_collector"},
-            "lead_scoring":    {"trigger_signals"},
+            "job_posts_collector": {"job_classifier"},
+            "trigger_signals":     all_collectors,
+            "lead_scoring":        {"trigger_signals"},
+            "icp_scoring":         {"lead_scoring"},
+            "data_cleanup_scoring":{"icp_scoring"},
+            "lead_qualification":  {"data_cleanup_scoring"},
+            "linkedin_enrichment": {"lead_qualification"},
+            "apollo_enrichment":   {"lead_qualification"},
+            "email_finder":        {"linkedin_enrichment", "apollo_enrichment"},
+            "weekly_digest":       {"email_finder"},
+            "outreach_engine":     {"email_finder"},
         }
 
         results = run_pipeline(DB_PATH, stages, upstream)
